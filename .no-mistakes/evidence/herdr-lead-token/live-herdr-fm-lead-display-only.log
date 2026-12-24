@@ -1,0 +1,26 @@
+# Live Herdr lab evidence: stale fm_lead is display-only and repaired without moving or focusing
+date=2026-12-24T12:27:05Z worktree={run-worktree}
+lab_session=fm-lab-fmleadstale-483252-19432
+herdr_version=0.9.5 protocol=22
+seeded stale workspace tokens: {"fm_group":"wrong","fm_group_order":"999.wrong","fm_lead":"stale-ws"}
+focus_before=w1 order_before=["w1","w2","w3"]
+sync exit=0 output=
+PASS: sync exit status (0)
+live workspace tokens after repair sync: {"fm_group":"storefront","fm_group_order":"000.storefront","fm_lead":"w2","fm_state":"running"}
+PASS: stale fm_lead overwritten with journal parent (w2)
+PASS: stale fm_group overwritten (storefront)
+PASS: stale fm_group_order overwritten (000.storefront)
+focus_after=w1 order_after=["w1","w2","w3"]
+PASS: focus unchanged by sync (w1)
+PASS: workspace order unchanged by sync (["w1","w2","w3"])
+PASS: sync issued no move/focus/close command
+sync herdr calls:
+  status --json
+  workspace list
+  pane list
+  pane report-metadata w3:p1 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_task=stale-run --token fm_sort=000.storefront.3.stale-run
+  workspace report-metadata w3 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_group_order=000.storefront --token fm_lead=w2
+  session list --json
+
+OVERALL: display-only stale-token scenario passed
+teardown: bin/fm-herdr-lab.sh teardown fm-lab-fmleadstale-483252-19432

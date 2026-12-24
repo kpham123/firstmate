@@ -1,0 +1,82 @@
+# Live Herdr lab evidence: fm_lead project-group workspace token
+date=2026-12-24T12:25:26Z worktree={run-worktree}
+lab_session=fm-lab-fmlead-473145-2714
+herdr_version=0.9.5 protocol=22 session=fm-lab-fmlead-473145-2714
+fixture: lead_workspace=w1 flat_pane=w1:p2 projected_workspace=w2 projected_pane=w2:p1
+{"pane_id":"w1:p1","workspace_id":"w1"}
+{"pane_id":"w1:p2","workspace_id":"w1"}
+
+## Scenario 1: sync reports fm_lead on the projected Herdr workspace
+PASS: sync exit status (0)
+PASS: lead workspace id preserved (w1)
+PASS: projected workspace fm_lead from journal parent_workspace_id (w1)
+PASS: projected workspace fm_group (storefront)
+PASS: projected workspace fm_state (running)
+PASS: projected workspace fm_group_order (000.storefront)
+PASS: projected pane carries pane tokens (web-run)
+PASS: projected pane has no fm_lead ()
+live workspace w2: {"fm_group":"storefront","fm_group_order":"000.storefront","fm_lead":"w1","fm_state":"running"}
+live lead workspace w1: {}
+PASS: lead workspace itself carries no fm_lead ()
+PASS: flat task pane tokens only (fm_task) (flat-task)
+PASS: flat workspace gets no workspace tokens (0)
+  herdr: pane report-metadata w1:p2 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_task=flat-task --token fm_sort=000.storefront.3.flat-task
+  herdr: pane report-metadata w2:p1 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_task=web-run --token fm_sort=000.storefront.3.web-run
+  herdr: workspace report-metadata w2 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_group_order=000.storefront --token fm_lead=w1
+PASS: sync reported fm_lead through workspace report-metadata
+PASS: settled second sync exit status (0)
+PASS: settled second sync report-metadata calls (0)
+
+## Scenario 2: clear removes fm_lead (and the other tokens) from live Herdr
+PASS: clear exit status (0)
+PASS: clear sent --clear-token fm_lead
+  herdr: pane report-metadata w1:p2 --source firstmate --clear-token fm_group --clear-token fm_state --clear-token fm_task --clear-token fm_sort
+  herdr: pane report-metadata w2:p1 --source firstmate --clear-token fm_group --clear-token fm_state --clear-token fm_task --clear-token fm_sort
+  herdr: workspace report-metadata w2 --source firstmate --clear-token fm_group --clear-token fm_state --clear-token fm_group_order --clear-token fm_lead
+live workspace w2 after clear: {}
+PASS: projected workspace has no fm_lead after clear ()
+PASS: projected workspace tokens empty after clear ({})
+PASS: projected pane tokens empty after clear ({})
+PASS: flat pane tokens empty after clear ({})
+
+## Scenario 3: sync repairs fm_lead after a Herdr server restart
+PASS: pre-restart sync exit status (0)
+PASS: pre-restart fm_lead present (w1)
+{"session":{"default":false,"name":"fm-lab-fmlead-473145-2714","running":false,"session_dir":"~/.config/herdr/sessions/fm-lab-fmlead-473145-2714","socket_path":"~/.config/herdr/sessions/fm-lab-fmlead-473145-2714/herdr.sock"},"stopped":true}
+live workspace w2 after restart (tokens dropped): {}
+PASS: restart dropped fm_lead ()
+restored projected pane=w2:p1
+PASS: post-restart sync exit status (0)
+live workspace w2 after repair sync: {"fm_group":"storefront","fm_group_order":"000.storefront","fm_lead":"w1","fm_state":"running"}
+PASS: post-restart sync restored fm_lead (w1)
+  herdr: pane report-metadata w1:p2 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_task=flat-task --token fm_sort=000.storefront.3.flat-task
+  herdr: pane report-metadata w2:p1 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_task=web-run --token fm_sort=000.storefront.3.web-run
+  herdr: workspace report-metadata w2 --source firstmate --token fm_group=storefront --token fm_state=running --token fm_group_order=000.storefront --token fm_lead=w1
+PASS: repair sync reported fm_lead again
+PASS: settled post-repair sync report-metadata calls (0)
+
+## Scenario 4: over-long launcher id is clipped to the 80-character token bound
+PASS: long-run sync exit status (0)
+launcher id length=100 reported fm_lead length=80 value=p0000000000000000000000000000000000000000000000000000000000000000000000000000000
+PASS: reported fm_lead is exactly 80 chars (80)
+PASS: reported fm_lead equals the first 80 chars (p0000000000000000000000000000000000000000000000000000000000000000000000000000000)
+PASS: pane tokens still reported for long-run (long-run)
+
+## Scenario 5: journal with no launcher id reports no fm_lead
+PASS: bare-run sync exit status (0)
+bare-run workspace tokens: {}
+bare-run pane tokens: {"fm_group":"storefront","fm_sort":"000.storefront.3.bare-run","fm_state":"running","fm_task":"bare-run"}
+PASS: no fm_lead reported for empty launcher id ()
+PASS: empty-launcher journal is not a projection (no workspace tokens) ({})
+PASS: pane of empty-launcher task still tagged (bare-run)
+PASS: no workspace report-metadata sent for empty launcher id
+
+## Scenario 6: absent setting makes no Herdr call and creates no config file
+PASS: off sync exit status (0)
+PASS: off sync stderr/stdout ()
+PASS: off sync Herdr calls (0)
+PASS: off sync created no config file
+PASS: off sync created no config directory
+
+OVERALL: all live checks passed
+teardown: bin/fm-herdr-lab.sh teardown fm-lab-fmlead-473145-2714

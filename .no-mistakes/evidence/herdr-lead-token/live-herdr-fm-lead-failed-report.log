@@ -1,0 +1,32 @@
+# Live Herdr lab evidence: failed fm_lead report warns and never fails a launch
+date=2026-12-24T12:26:17Z worktree={run-worktree}
+lab_session=fm-lab-fmleadfail-478733-30282
+herdr_version=0.9.5 protocol=22 lab_socket=~/.config/herdr/sessions/fm-lab-fmleadfail-478733-30282/herdr.sock
+fixture: launcher_pane=w1:p1 launcher_workspace=w1
+spawn exit status=0
+spawn stdout: spawned failrun harness=sh kind=ship mode=no-mistakes yolo=off window=fm-lab-fmleadfail-478733-30282:w2:p2 worktree=~/.treehouse/scratch-project-01732e/1/scratch-project
+spawn stderr: fm-gate-refuse: gate agent lifecycle permitted only against lab home /tmp/fm-lead-fail.IQmrHg/home
+warning: /tmp/fm-lead-fail.IQmrHg/home/data/failrun/launch-brief.md records no ship branch; defaulting to legacy branch fm/failrun
+warning: /tmp/fm-lead-fail.IQmrHg/home/data/failrun/launch-brief.md records no delivery contract line (scaffolded before ship briefs recorded one); launching on the explicit --mode no-mistakes - confirm its definition of done matches
+🌳 Setting up worktree...
+🌳 Leased worktree at ~/.treehouse/scratch-project-01732e/1/scratch-project. Run 'treehouse return ~/.treehouse/scratch-project-01732e/1/scratch-project' to release it.
+warning: herdr project groups: could not tag workspace w2 for task failrun
+PASS: spawn exit status stays 0 despite failed workspace report (0)
+PASS: failed report warned on stderr
+PASS: shim observed the failed workspace report-metadata attempt
+PASS: task metadata published
+spawned endpoint: workspace=w2 pane=w2:p2
+PASS: presentation journal exists
+PASS: journal parent_workspace_id is the launcher workspace (w1)
+spawned pane tokens (w2:p2): {"fm_group":"scratch-project","fm_sort":"000.scratch-project.3.failrun","fm_state":"running","fm_task":"failrun"}
+spawned workspace tokens (w2): {}
+PASS: pane was still tagged despite workspace report failure (failrun)
+PASS: failed workspace report left workspace without fm_lead ()
+herdr calls during spawn (report-metadata subset):
+  pane report-metadata w2:p2 --source firstmate --token fm_group=scratch-project --token fm_state=running --token fm_task=failrun --token fm_sort=000.scratch-project.3.failrun
+  workspace report-metadata w2 --source firstmate --token fm_group=scratch-project --token fm_state=running --token fm_group_order=000.scratch-project --token fm_lead=w1
+
+OVERALL: failed-report warning scenario passed
+🌳 Terminated lingering processes: bash (479975)
+🌳 Worktree returned to pool.
+teardown: bin/fm-herdr-lab.sh teardown fm-lab-fmleadfail-478733-30282
